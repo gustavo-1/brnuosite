@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página Principal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/video.js/8.5.3/video-js.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        nav {
+            background-color: #333;
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            margin-right: 1rem;
+        }
+
+        nav a:hover {
+            background-color: #555;
+        }
+
+        #content-frame {
+            display: none;
+            width: 100%;
+            height: calc(100vh - 60px);
+            border: none;
+        }
+
+        .video-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f0f0f0;
+            /* padding: 20px; */
+        }
+
+        .video-js {
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 16/9;
+        }
+
+        #jump-button {
+            margin-top: 10px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #jump-button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="#" onclick="loadHome()">Início</a>
+        <a href="#" onclick="loadGame()">Jogo</a>
+        <a href="#" onclick="loadVideo()">Vídeo</a>
+    </nav>
+
+    <iframe id="content-frame" src=""></iframe>
+    
+    <div id="video-container" class="video-container" style="display: none; flex-direction: column;    ">
+        <video-js id="my-video" class="video-js vjs-big-play-centered">
+            <source src="completo.webm" type="video/webm">
+        </video-js>
+        <button id="jump-button" onclick="jumpToTime(308)" style="width: -webkit-fill-available;">Oh mano</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/video.js/8.5.3/video.min.js"></script>
+    <script>
+        let player = null;
+
+        function loadHome() {
+            document.getElementById('content-frame').style.display = 'block';
+            document.getElementById('video-container').style.display = 'none';
+            document.getElementById('content-frame').src = 'home.html';
+            if (player) {
+                player.pause();
+            }
+        }
+
+        function loadGame() {
+            document.getElementById('content-frame').style.display = 'block';
+            document.getElementById('video-container').style.display = 'none';
+            document.getElementById('content-frame').src = 'jogo.html';
+            if (player) {
+                player.pause();
+            }
+        }
+
+        function loadVideo() {
+            document.getElementById('content-frame').style.display = 'none';
+            document.getElementById('video-container').style.display = 'flex';
+            
+            if (!player) {
+                player = videojs('my-video', {
+                    controls: true,
+                    autoplay: true, // Inicia automaticamente
+                    preload: 'auto',
+                    responsive: true,
+                    fluid: true
+                });
+            } else {
+                player.play(); // Reproduz automaticamente caso o player já exista
+            }
+        }
+
+        function jumpToTime(seconds) {
+            if (player) {
+                player.currentTime(seconds);
+                player.play();
+            }
+        }
+
+        // Carrega a página inicial por padrão
+        loadHome();
+    </script>
+</body>
+</html>
