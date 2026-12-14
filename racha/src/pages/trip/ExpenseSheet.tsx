@@ -237,9 +237,9 @@ export function ExpenseSheet({ ctx, expense, onClose }: ExpenseSheetProps) {
 
         {kind === 'expense' && (
           <div className="field">
-            <div className="row-between">
+            <div className="row-between split-header">
               <span className="field-label">Dividido entre</span>
-              <div className="segmented" role="radiogroup" aria-label="Forma de dividir" style={{ minWidth: 220 }}>
+              <div className="segmented" role="radiogroup" aria-label="Forma de dividir">
                 {MODES.map((m) => (
                   <button key={m.mode} type="button" role="radio" aria-checked={mode === m.mode} onClick={() => setMode(m.mode)}>
                     {m.label}
@@ -252,7 +252,7 @@ export function ExpenseSheet({ ctx, expense, onClose }: ExpenseSheetProps) {
               {people.map((p, index) => (
                 <div key={p.id} className="split-row">
                   {mode === 'equal' ? (
-                    <label>
+                    <label className="split-person">
                       <input
                         type="checkbox"
                         checked={included.has(p.id)}
@@ -271,7 +271,7 @@ export function ExpenseSheet({ ctx, expense, onClose }: ExpenseSheetProps) {
                       </span>
                     </label>
                   ) : (
-                    <span className="row-between" style={{ flex: 1, minWidth: 0, justifyContent: 'flex-start' }}>
+                    <span className="split-person">
                       <Avatar name={p.name} index={index} size="sm" />
                       <span className="truncate">
                         {p.name} {p.id === me && <span className="faint">(você)</span>}
@@ -280,15 +280,17 @@ export function ExpenseSheet({ ctx, expense, onClose }: ExpenseSheetProps) {
                   )}
 
                   {mode === 'exact' ? (
-                    <MoneyInput
-                      size="sm"
-                      label={`Valor de ${p.name}`}
-                      value={exact[p.id] ?? 0}
-                      currency={trip.currency}
-                      onChange={(v) => setExact((current) => ({ ...current, [p.id]: v }))}
-                    />
+                    <div className="split-controls">
+                      <MoneyInput
+                        size="sm"
+                        label={`Valor de ${p.name}`}
+                        value={exact[p.id] ?? 0}
+                        currency={trip.currency}
+                        onChange={(v) => setExact((current) => ({ ...current, [p.id]: v }))}
+                      />
+                    </div>
                   ) : (
-                    <>
+                    <div className="split-controls">
                       {mode === 'shares' && (
                         <div className="stepper">
                           <button
@@ -308,10 +310,10 @@ export function ExpenseSheet({ ctx, expense, onClose }: ExpenseSheetProps) {
                           </button>
                         </div>
                       )}
-                      <span className="tnum small muted" style={{ minWidth: 76, textAlign: 'right' }}>
+                      <span className="split-preview tnum small muted">
                         {preview[p.id] ? money(preview[p.id]!) : '—'}
                       </span>
-                    </>
+                    </div>
                   )}
                 </div>
               ))}

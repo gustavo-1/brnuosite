@@ -132,8 +132,8 @@ export function BalancesTab({ ctx, summaries, transfers, total }: BalancesTabPro
                     <div className="transfer-arrow" aria-hidden="true" />
                     <Avatar name={to.name} index={to.index} />
                   </div>
-                  <div className="row-between">
-                    <div>
+                  <div className="row-between transfer-line">
+                    <div className="transfer-text">
                       <b>{from.name}</b> {t.from === me && <span className="badge badge-primary">você</span>} paga para{' '}
                       <b>{to.name}</b> {t.to === me && <span className="badge badge-primary">você</span>}
                     </div>
@@ -173,10 +173,18 @@ export function BalancesTab({ ctx, summaries, transfers, total }: BalancesTabPro
           return (
             <li key={id} className="balance-row">
               <Avatar name={person.name} index={person.index} />
-              <div style={{ minWidth: 0 }}>
-                <div className="list-row-title truncate">
-                  {person.name} {id === me && <span className="badge badge-primary">você</span>}
+              <div className="balance-name list-row-title truncate">
+                {person.name} {id === me && <span className="badge badge-primary">você</span>}
+              </div>
+              <div className="balance-amount list-row-end">
+                <div className={`tiny ${s.balance > 0 ? 'pos' : s.balance < 0 ? 'neg' : 'faint'}`}>
+                  {s.balance > 0 ? 'a receber' : s.balance < 0 ? 'deve' : 'quite'}
                 </div>
+                <div className={`tnum ${s.balance > 0 ? 'pos' : s.balance < 0 ? 'neg' : 'faint'}`} style={{ fontWeight: 750 }}>
+                  {money(Math.abs(s.balance))}
+                </div>
+              </div>
+              <div className="balance-details">
                 <div className="tiny muted">
                   pagou {money(s.paid)} · consumiu {money(s.consumed)}
                 </div>
@@ -190,14 +198,6 @@ export function BalancesTab({ ctx, summaries, transfers, total }: BalancesTabPro
                       }
                     />
                   )}
-                </div>
-              </div>
-              <div className="list-row-end">
-                <div className={`tiny ${s.balance > 0 ? 'pos' : s.balance < 0 ? 'neg' : 'faint'}`}>
-                  {s.balance > 0 ? 'a receber' : s.balance < 0 ? 'deve' : 'quite'}
-                </div>
-                <div className={`tnum ${s.balance > 0 ? 'pos' : s.balance < 0 ? 'neg' : 'faint'}`} style={{ fontWeight: 750 }}>
-                  {money(Math.abs(s.balance))}
                 </div>
               </div>
             </li>

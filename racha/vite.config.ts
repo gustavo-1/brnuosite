@@ -7,6 +7,7 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 const BASE = '/racha/';
+const BROWSERS = ['es2020', 'chrome87', 'edge88', 'firefox78', 'safari14', 'ios14'];
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 
 /** Lista os arquivos de `public/` (ícones, manifesto) para o cache offline. */
@@ -53,7 +54,12 @@ export default defineConfig({
   build: {
     outDir: join(ROOT, '..', 'public', 'racha'),
     emptyOutDir: true,
-    target: 'es2022',
+    // Celulares mais antigos também (iPhone com iOS 14+, Android com Chrome 87+).
+    // Com navegadores explícitos o minificador de CSS mantém os prefixos e as
+    // alternativas (vh antes de dvh, cor sólida antes de color-mix) em vez de
+    // descartá-los.
+    target: BROWSERS,
+    cssTarget: BROWSERS,
     // Bibliotecas em arquivos separados: uma atualização do app não obriga
     // ninguém a baixar o Firebase e o React de novo.
     rolldownOptions: {

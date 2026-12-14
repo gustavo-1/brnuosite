@@ -71,6 +71,7 @@ html {
 
 body {
   margin: 0;
+  min-height: 100vh;
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
@@ -206,9 +207,9 @@ a {
   padding: env(safe-area-inset-top) 0 0;
   margin: 0 -16px;
   padding-inline: 12px;
+  background: var(--bg);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: saturate(1.6) blur(14px);
-  -webkit-backdrop-filter: saturate(1.6) blur(14px);
 }
 
 .topbar-title {
@@ -472,6 +473,7 @@ a.list-row:hover {
   margin-top: 8px;
   padding: 28px 22px 24px;
   border-radius: 28px;
+  background: var(--surface);
   background:
     radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 55%),
     radial-gradient(120% 120% at 0% 100%, color-mix(in srgb, var(--primary) 35%, transparent), transparent 60%),
@@ -551,9 +553,17 @@ a.list-row:hover {
   position: absolute;
   right: 14px;
   top: 6px;
-  font-size: 4.2rem;
+  font-size: clamp(2.6rem, 14vw, 4.2rem);
+  line-height: 1.2;
   filter: drop-shadow(0 6px 12px rgb(0 0 0 / 20%));
   user-select: none;
+}
+
+.trip-hero-label,
+.trip-hero-total {
+  position: relative;
+  /* Espaço reservado para o emoji do canto. */
+  padding-right: clamp(2.8rem, 15vw, 4.6rem);
 }
 
 .trip-hero-label {
@@ -566,24 +576,31 @@ a.list-row:hover {
 
 .trip-hero-total {
   margin: 2px 0 14px;
-  font-size: clamp(2rem, 9vw, 2.6rem);
+  font-size: clamp(1.45rem, 7.6vw, 2.6rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .trip-hero-me {
   position: relative;
   z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
   padding: 10px 12px;
   border-radius: 14px;
   background: rgb(0 0 0 / 18%);
   backdrop-filter: blur(4px);
   font-size: 0.92rem;
+}
+
+.trip-hero-me > span {
+  flex: 1 1 8rem;
+  min-width: 0;
 }
 
 .trip-hero-me button {
@@ -594,6 +611,17 @@ a.list-row:hover {
   padding: 4px 12px;
   font-weight: 650;
   font-size: 0.85rem;
+}
+
+@media (max-width: 300px) {
+  .trip-hero-emoji {
+    top: 12px;
+    font-size: 1.7rem;
+  }
+
+  .trip-hero-total {
+    padding-right: 0;
+  }
 }
 
 .tabs {
@@ -610,6 +638,7 @@ a.list-row:hover {
 
 .tabs button {
   flex: 1;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -621,6 +650,16 @@ a.list-row:hover {
   color: var(--text-2);
   font-weight: 650;
   font-size: 0.95rem;
+}
+
+@media (max-width: 340px) {
+  .tabs button {
+    font-size: 0.88rem;
+  }
+
+  .tabs button svg {
+    display: none;
+  }
 }
 
 .tabs button[aria-selected='true'] {
@@ -714,10 +753,51 @@ a.list-row:hover {
 
 .balance-row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'avatar name amount'
+    'avatar details details';
   align-items: center;
-  gap: 12px;
+  gap: 2px 12px;
   padding: 14px 16px;
+}
+
+.balance-row > .avatar {
+  grid-area: avatar;
+  align-self: start;
+  margin-top: 4px;
+}
+
+.balance-name {
+  grid-area: name;
+}
+
+.balance-amount {
+  grid-area: amount;
+}
+
+.balance-details {
+  grid-area: details;
+  min-width: 0;
+}
+
+/* Telas estreitas: o valor desce para baixo do nome, que fica inteiro. */
+@media (max-width: 340px) {
+  .balance-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'avatar name'
+      'avatar amount'
+      'avatar details';
+  }
+
+  .balance-amount {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6px;
+    text-align: left;
+  }
 }
 
 .balance-bar {
@@ -777,6 +857,17 @@ a.list-row:hover {
   background: repeating-linear-gradient(90deg, var(--border) 0 6px, transparent 6px 10px);
 }
 
+.transfer-line {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.transfer-text {
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 .transfer-actions {
   display: flex;
   flex-wrap: wrap;
@@ -785,7 +876,7 @@ a.list-row:hover {
 
 .cat-row {
   display: grid;
-  grid-template-columns: 28px 1fr auto;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
@@ -845,6 +936,20 @@ a.list-row:hover {
 .select:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.input[type='date'] {
+  /* No iOS o campo de data ignora a largura e fica sem altura quando vazio. */
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 .input[aria-invalid='true'] {
@@ -957,11 +1062,19 @@ a.list-row:hover {
 
 .emoji-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
 }
 
+@media (max-width: 300px) {
+  .emoji-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .emoji-grid button {
+  min-width: 0;
+  padding: 0;
   aspect-ratio: 1;
   border: 1.5px solid var(--border);
   border-radius: 14px;
@@ -983,6 +1096,9 @@ a.list-row:hover {
 
 .segmented button {
   flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  line-height: 1.2;
   min-height: 36px;
   border: 0;
   border-radius: 10px;
@@ -998,6 +1114,16 @@ a.list-row:hover {
   box-shadow: var(--shadow-sm), 0 1px 4px rgb(0 0 0 / 8%);
 }
 
+.split-header {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.split-header .segmented {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
 .split-list {
   display: flex;
   flex-direction: column;
@@ -1008,10 +1134,34 @@ a.list-row:hover {
 
 .split-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   min-height: 56px;
   padding: 8px 12px;
+}
+
+.split-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.split-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 10px;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.split-preview {
+  min-width: 4.5rem;
+  text-align: right;
 }
 
 .split-row + .split-row {
@@ -1019,11 +1169,6 @@ a.list-row:hover {
 }
 
 .split-row label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
   cursor: pointer;
 }
 
@@ -1035,12 +1180,15 @@ a.list-row:hover {
 }
 
 .split-row .input {
-  width: 120px;
+  width: 8.5rem;
+  max-width: 100%;
   text-align: right;
 }
 
 .split-summary {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   justify-content: space-between;
   padding: 10px 12px;
   background: var(--surface-2);
@@ -1057,8 +1205,9 @@ a.list-row:hover {
 .stepper button {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 1.5px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
@@ -1108,6 +1257,7 @@ a.list-row:hover {
 .sheet {
   width: 100%;
   max-width: 560px;
+  max-height: min(92vh, 860px);
   max-height: min(92dvh, 860px);
   margin: auto auto 0;
   padding: 0;
@@ -1136,6 +1286,23 @@ a.list-row:hover {
   animation: fade-in 0.2s ease;
 }
 
+/* Altura e posição seguem a área visível (acima do teclado). Ver followKeyboard(). */
+.sheet.sheet-follows-viewport {
+  bottom: var(--keyboard-height, 0px);
+  max-height: min(calc(var(--viewport-height) * 0.92), 860px);
+}
+
+/* Sem suporte a <dialog> (iOS < 15.4). */
+.sheet.sheet-fallback {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--keyboard-height, 0px);
+  z-index: 1000;
+  margin: 0 auto;
+  box-shadow: 0 0 0 100vmax rgb(10 8 4 / 45%);
+}
+
 @media (min-width: 640px) {
   .sheet {
     margin: auto;
@@ -1152,11 +1319,14 @@ a.list-row:hover {
 
 .sheet-header h2 {
   flex: 1;
+  min-width: 0;
   font-size: 1.15rem;
+  overflow-wrap: anywhere;
 }
 
 .sheet-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 8px 20px 20px;
@@ -1235,6 +1405,7 @@ a.list-row:hover {
 .center-screen {
   display: grid;
   place-items: center;
+  min-height: 80vh;
   min-height: 80dvh;
   padding: 24px;
   text-align: center;
