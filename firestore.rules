@@ -1,0 +1,117 @@
+rules_version = '2';
+
+// Regras do Racha (app de dividir despesas em /racha/).
+//
+// Modelo de acesso: o link da viagem é o convite. O id da viagem é aleatório
+// (20 caracteres, impossível de adivinhar) e só quem está em `memberUids`
+// consegue ler ou editar. Quem abre o link pela primeira vez pode se adicionar
+// a `memberUids` — e só isso — sem conseguir ler nada antes.
+//
+// Todo o resto do banco fica fechado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function validTrip(d) {
+      return d.name is string && d.name.size() >= 1 && d.name.size() <= 60
+        && d.emoji is string && d.emoji.size() <= 16
+        && d.currency is string && d.currency.matches('^[A-Z]{3}$')
+        && d.participants is map && d.participants.size() <= 50
+        && d.memberUids is list && d.memberUids.size() <= 200;
+    }
+
+    match /trips/{tripId} {
+      function isMember() {
+        return signedIn() && request.auth.uid in resource.data.memberUids;
+      }
+
+      // Entrar pelo link: só pode acrescentar o próprio uid ao fim da lista.
+      function isSelfJoin() {
+        return !(request.auth.uid in resource.data.memberUids)
+          && changed().hasOnly(['memberUids'])
+          && request.resource.data.memberUids == resource.data.memberUids.concat([request.auth.uid])
+          && request.resource.data.memberUids.size() <= 200;
+      }
+
+      // Sair da viagem: só pode remover o próprio uid (e não pode ser o último).
+      function isSelfLeave() {
+        return changed().hasOnly(['memberUids'])
+          && request.resource.data.memberUids == resource.data.memberUids.removeAll([request.auth.uid])
+          && request.resource.data.memberUids.size() > 0;
+      }
+
+      function isMemberEdit() {
+        return changed().hasOnly(['name', 'emoji', 'currency', 'participants', 'updatedAt'])
+          && validTrip(request.resource.data)
+          && (!changed().hasAny(['updatedAt']) || request.resource.data.updatedAt == request.time);
+      }
+
+      // Ler uma viagem que não existe devolve "não existe" em vez de erro: assim
+      // quem acabou de criar a viagem pode escutá-la antes de o servidor
+      // confirmar a criação. Como os ids são impossíveis de adivinhar, isso não
+      // revela nada.
+      allow get: if signedIn() && (resource == null || isMember());
+
+      // A lista "minhas viagens" filtra por array-contains no próprio uid.
+      allow list: if isMember();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'emoji', 'currency', 'participants', 'memberUids', 'createdBy', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['name', 'emoji', 'currency', 'participants', 'memberUids', 'createdBy', 'createdAt', 'updatedAt'])
+        && validTrip(request.resource.data)
+        && request.resource.data.memberUids == [request.auth.uid]
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if signedIn() && (
+        isSelfJoin()
+        || (isMember() && (isSelfLeave() || isMemberEdit()))
+      );
+
+      // Só quem criou a viagem pode apagá-la.
+      allow delete: if signedIn() && resource.data.createdBy == request.auth.uid;
+
+      match /expenses/{expenseId} {
+        function isTripMember() {
+          return signedIn()
+            && request.auth.uid in get(/databases/$(database)/documents/trips/$(tripId)).data.memberUids;
+        }
+
+        function validExpense(d) {
+          return d.keys().hasOnly(['kind', 'description', 'amount', 'paidBy', 'splitMode', 'split', 'category', 'date', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+            && d.keys().hasAll(['kind', 'description', 'amount', 'paidBy', 'splitMode', 'split', 'category', 'date', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+            && d.kind in ['expense', 'transfer']
+            && d.description is string && d.description.size() <= 80
+            && d.amount is int && d.amount > 0 && d.amount <= 100000000000
+            && d.paidBy is string && d.paidBy.size() >= 1 && d.paidBy.size() <= 40
+            && d.splitMode in ['equal', 'exact', 'shares']
+            && d.split is map && d.split.size() >= 1 && d.split.size() <= 50
+            && d.category is string && d.category.size() <= 24
+            && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && d.updatedBy == request.auth.uid
+            && d.updatedAt == request.time;
+        }
+
+        allow read, delete: if isTripMember();
+
+        allow create: if isTripMember()
+          && validExpense(request.resource.data)
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt == request.time;
+
+        allow update: if isTripMember()
+          && validExpense(request.resource.data)
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
+    }
+  }
+}

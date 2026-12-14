@@ -1,0 +1,45 @@
+{
+  "name": "racha",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Racha — divida as despesas da viagem com os amigos (Firebase + React).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite --mode emulator",
+    "dev:remote": "vite",
+    "emulators": "firebase --config ../firebase.json emulators:start --only auth,firestore --project demo-racha",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:rules": "firebase --config ../firebase.json emulators:exec --only firestore --project demo-racha \"vitest run --config vitest.rules.config.ts\"",
+    "check": "npm run lint && npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "firebase": "^12.19.0",
+    "lucide-react": "^1.48.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "@types/node": "^22.20.4",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "eslint": "^10.11.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "firebase-tools": "^15.31.0",
+    "globals": "^17.12.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.70.1",
+    "vite": "^8.3.1",
+    "vitest": "^5.0.2"
+  }
+}

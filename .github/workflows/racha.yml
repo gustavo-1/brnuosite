@@ -1,0 +1,46 @@
+name: Racha
+
+on:
+  push:
+    paths:
+      - 'racha/**'
+      - 'firestore.rules'
+      - 'firebase.json'
+      - '.github/workflows/racha.yml'
+  pull_request:
+    paths:
+      - 'racha/**'
+      - 'firestore.rules'
+      - 'firebase.json'
+      - '.github/workflows/racha.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: racha
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: racha/package-lock.json
+
+      # O emulador do Firestore (testes das regras) precisa de Java.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:rules
